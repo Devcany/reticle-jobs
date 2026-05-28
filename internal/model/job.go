@@ -24,4 +24,7 @@ type Job struct {
 	DescHTML    string    `json:"desc_html"`
 	URL         string    `json:"url"`
 	FetchedAt   time.Time `json:"fetched_at"`
+	// P1: scoring — zero values when --score not used
+	Score   int      `json:"score,omitempty"`
+	Matched []string `json:"matched,omitempty"`
 }

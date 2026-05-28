@@ -1,0 +1,16 @@
+{
+  "IT-Sicherheit": 5,
+  "Informationssicherheit": 5,
+  "Security": 5,
+  "KRITIS": 5,
+  "BSI": 5,
+  "DSGVO": 4,
+  "Datenschutz": 4,
+  "Administrator": 3,
+  "Systemadministrator": 3,
+  "Systemintegration": 3,
+  "Fachinformatiker": 3,
+  "Entwickler": 2,
+  "Softwareentwickler": 2,
+  "Netzwerk": 2
+}

@@ -31,6 +31,26 @@ This fetches IT & Telekommunikation jobs (`--feld 3`) within 50 km of Detmold
 
 JSON array of `Job` objects (see `internal/model/job.go`).
 
+## Scoring (P1)
+
+Add `--score` to rank results by weighted keyword matches in the job title:
+
+```bash
+reticle-jobs ingest \
+  --ort Detmold \
+  --umkreis 4 \
+  --feld 3 \
+  --score
+
+# Custom keyword file:
+reticle-jobs ingest --ort Detmold --umkreis 4 --feld 3 \
+  --score --keywords /etc/reticle/keywords.json
+```
+
+Edit `keywords.json` at the repo root to adjust weights — no recompile needed.
+Each job gets a `score` (sum of matched weights) and `matched` (which keywords hit).
+Results are sorted descending by score, newest-first on ties.
+
 ## Roadmap
 
 | Version | Scope |

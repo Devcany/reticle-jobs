@@ -10,6 +10,7 @@ import (
 	"os"
 	"strconv"
 
+	"github.com/devcany/reticle-jobs/internal/scoring"
 	"github.com/devcany/reticle-jobs/internal/source/karrierenrw"
 )
 
@@ -52,10 +53,12 @@ func (m *multiIntFlag) Set(s string) error {
 func runIngest(args []string) {
 	fs := flag.NewFlagSet("ingest", flag.ExitOnError)
 
-	source := fs.String("source", "karriere.nrw", "data source (only karriere.nrw in P0)")
-	ort := fs.String("ort", "", "location name for the search")
-	umkreis := fs.Int("umkreis", -1, "radius ID 0..7 (only with --ort); -1 = omit")
-	out := fs.String("out", "", "write JSON to this file instead of stdout")
+	source   := fs.String("source", "karriere.nrw", "data source (only karriere.nrw in P0/P1)")
+	ort      := fs.String("ort", "", "location name for the search")
+	umkreis  := fs.Int("umkreis", -1, "radius ID 0..7 (only with --ort); -1 = omit")
+	out      := fs.String("out", "", "write JSON to this file instead of stdout")
+	doScore  := fs.Bool("score", false, "score and sort results by weighted keyword matches in title")
+	kwPath   := fs.String("keywords", "keywords.json", "path to keywords.json weight file (used with --score)")
 
 	var feldFlags multiIntFlag
 	fs.Var(&feldFlags, "feld", "taetigkeitsfeld ID (repeatable); e.g. --feld 3")
@@ -65,7 +68,7 @@ func runIngest(args []string) {
 	}
 
 	if *source != "karriere.nrw" {
-		fmt.Fprintf(os.Stderr, "unknown source %q (only karriere.nrw supported in P0)\n", *source)
+		fmt.Fprintf(os.Stderr, "unknown source %q (only karriere.nrw supported in P0/P1)\n", *source)
 		os.Exit(1)
 	}
 
@@ -82,6 +85,16 @@ func runIngest(args []string) {
 	jobs, err := client.Ingest(context.Background(), p)
 	if err != nil {
 		log.Fatalf("ingest failed: %v", err)
+	}
+
+	// P1: optional scoring + sorting
+	if *doScore {
+		weights, err := scoring.Load(*kwPath)
+		if err != nil {
+			log.Fatalf("scoring: %v", err)
+		}
+		jobs = scoring.Score(jobs, weights)
+		scoring.Sort(jobs)
 	}
 
 	data, err := json.MarshalIndent(jobs, "", "  ")
